@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import express from 'express' ;
 import bcrypt from 'bcryptjs';
 import User from './models/User.js';
+import jwt from 'jsonwebtoken';
 
 const app = express();
 app.use(express.json());
@@ -24,6 +25,21 @@ app.post('/api/auth/register', async (req, res) => {
     res.status(400).json({ message: error.message });
   }
 });
+
+app.post('/api/auth/login', async (req,res)=> {
+    try{
+        const{ email,password} = req.body;
+        const user = await User.findOne({email});
+        if(!user || !(await bcrypt.compare(password,user.password)) ){
+            return res.status(401).json({ message: ' Email or Password is incorrect'});
+        }
+        const token = jwt.sign ( {id: user._id}, process.env.JWT_SECRET,{ expiresIn: '7d'});
+        res.json({token});
+    }
+    catch(error) {
+        res.status(400).json({message: error.message});
+    }
+})
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('MONGOdb is Connected'))
