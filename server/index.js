@@ -6,6 +6,7 @@ import express from 'express' ;
 import bcrypt from 'bcryptjs';
 import User from './models/User.js';
 import jwt from 'jsonwebtoken';
+import { protect } from './middleware/guard.js';
 
 const app = express();
 app.use(express.json());
@@ -40,6 +41,10 @@ app.post('/api/auth/login', async (req,res)=> {
         res.status(400).json({message: error.message});
     }
 })
+
+app.get('/api/auth/me', protect, (req, res) => {
+  res.json({ name: req.user.name, email: req.user.email, role: req.user.role });
+});
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('MONGOdb is Connected'))
